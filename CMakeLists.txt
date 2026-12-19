@@ -30,7 +30,7 @@ add_compile_options(-Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -fno-e
 find_package(Threads REQUIRED)
 
 # ---- portable sources (both builds) -----------------------------------------
-file(GLOB PD_PLATFORM_SRCS CONFIGURE_DEPENDS src/platform/*.cpp src/platform/ps5/*.cpp)
+file(GLOB PD_PLATFORM_SRCS CONFIGURE_DEPENDS src/platform/*.cpp)
 file(GLOB PD_COMPAT_SRCS CONFIGURE_DEPENDS src/compat/*.cpp)
 file(GLOB PD_KERNEL_SRCS CONFIGURE_DEPENDS src/kernel/*.cpp)
 list(REMOVE_ITEM PD_KERNEL_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/src/kernel/main.cpp)
@@ -70,10 +70,10 @@ endif()
 
 # ---- PS5 payload ----------------------------------------------------------------
 if(PS5DARWIN_PS5)
-  add_executable(ps5droid
-    src/app/ps5_main.cpp
+  target_sources(ps5darwin_core PRIVATE
     src/platform/ps5/display_ps5.cpp
     src/platform/ps5/input_ps5.cpp)
+  add_executable(ps5droid src/app/ps5_main.cpp)
   set_target_properties(ps5droid PROPERTIES OUTPUT_NAME "ps5darwin.elf")
   target_link_libraries(ps5droid PRIVATE
     ps5darwin_core
