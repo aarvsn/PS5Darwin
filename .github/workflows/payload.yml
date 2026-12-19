@@ -1,0 +1,51 @@
+name: PS5 payload
+
+# The console payload needs the ps5-payload-sdk cross-toolchain (PROSPERO,
+# clang-18). Hosted runners do not carry it, so the job detects a configured
+# SDK and skips the cross-build with a notice when none is available. Point
+# the PS5_PAYLOAD_SDK repository variable at an SDK checkout on a runner that
+# has one to enable the build.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  payload:
+    name: Cross-build ps5darwin.elf
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PS5_PAYLOAD_SDK: ${{ vars.PS5_PAYLOAD_SDK }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for ps5-payload-sdk
+        id: sdk
+        run: |
+          if [ -n "${PS5_PAYLOAD_SDK}" ] && [ -f "${PS5_PAYLOAD_SDK}/toolchain/prospero.cmake" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PS5_PAYLOAD_SDK is not configured; skipping the console payload build."
+          fi
+
+      - name: Configure PS5 payload
+        if: steps.sdk.outputs.available == 'true'
+        run: |
+          cmake -S . -B build-ps5 -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$PS5_PAYLOAD_SDK/toolchain/prospero.cmake"
+
+      - name: Build PS5 payload
+        if: steps.sdk.outputs.available == 'true'
+        run: cmake --build build-ps5 --target ps5droid --parallel
+
+      - name: Upload PS5 payload
+        if: steps.sdk.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps5darwin-elf
+          path: build-ps5/ps5darwin.elf

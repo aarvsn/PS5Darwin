@@ -16,11 +16,18 @@
 #include "test_framework.h"
 // CHECK comes from the framework
 
+#ifndef PS5DARWIN_BIN
+#define PS5DARWIN_BIN "build/ps5darwin-host"
+#endif
+#ifndef PS5DARWIN_DEMO
+#define PS5DARWIN_DEMO "build/demo"
+#endif
+
 PS5DROID_TEST(endtoend_demo_banner) {
   const char* bin = getenv("PS5DARWIN_BIN");
   const char* demo = getenv("PS5DARWIN_DEMO");
-  if (!bin) bin = "build/ps5darwin-host";
-  if (!demo) demo = "build/demo";
+  if (!bin) bin = PS5DARWIN_BIN;
+  if (!demo) demo = PS5DARWIN_DEMO;
   int pfd[2];
   if (pipe(pfd) != 0) {
     CHECK_MSG(false, "pipe");
